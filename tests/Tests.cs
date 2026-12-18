@@ -75,6 +75,7 @@ static class Tests
             try { new Scanner().Run(root, new CancellationToken(true)); }
             catch (OperationCanceledException) { cancelled = true; }
             Check("cancelamento", cancelled);
+            Check("progresso", new Scanner().Progress == 0 && scanner.Progress == 1 && missing.Progress == 1);
 
             var blocks = Treemap.Folders(result, new Rect(0, 0, 600, 400));
             Check("mapa sem arquivos", blocks.Count > 0 && blocks.All(b => b.Key.IsFolder));

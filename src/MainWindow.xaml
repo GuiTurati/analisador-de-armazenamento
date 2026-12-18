@@ -25,6 +25,20 @@
       </Setter>
     </Style>
 
+    <Style TargetType="ProgressBar">
+      <Setter Property="Height" Value="8"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ProgressBar">
+            <Grid x:Name="PART_Track">
+              <Border Background="#E6E9ED" CornerRadius="4"/>
+              <Border x:Name="PART_Indicator" Background="#0F6CBD" CornerRadius="4" HorizontalAlignment="Left"/>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="MapBlock" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -123,16 +137,7 @@
       <DockPanel x:Name="Cells" Background="Transparent" ToolTip="{Binding FullPath}">
         <TextBlock x:Name="PercentCell" DockPanel.Dock="Right" Width="48" Margin="0,0,10,0" TextAlignment="Right" Foreground="#555"
                    Text="{Binding PercentText}"/>
-        <ProgressBar x:Name="BarCell" DockPanel.Dock="Right" Width="130" Height="8" Margin="18,0,0,0" Value="{Binding Percent, Mode=OneWay}">
-          <ProgressBar.Template>
-            <ControlTemplate TargetType="ProgressBar">
-              <Grid x:Name="PART_Track">
-                <Border Background="#E6E9ED" CornerRadius="4"/>
-                <Border x:Name="PART_Indicator" Background="#0F6CBD" CornerRadius="4" HorizontalAlignment="Left"/>
-              </Grid>
-            </ControlTemplate>
-          </ProgressBar.Template>
-        </ProgressBar>
+        <ProgressBar x:Name="BarCell" DockPanel.Dock="Right" Width="130" Margin="18,0,0,0" Value="{Binding Percent, Mode=OneWay}"/>
         <TextBlock x:Name="SizeCell" DockPanel.Dock="Right" Width="90" TextAlignment="Right" Background="Transparent" Text="{Binding SizeText}"/>
         <Path x:Name="Icon" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" StrokeThickness="1"
               Data="M3.5,1.5 H9.5 L12.5,4.5 V14.5 H3.5 Z" Fill="White" Stroke="#6B747E"/>
@@ -160,18 +165,23 @@
   <DockPanel>
     <DockPanel DockPanel.Dock="Top" Margin="18,18,18,12">
       <Button x:Name="SelectButton" Content="Selecionar pasta" Background="#0F6CBD" BorderBrush="#0F6CBD" Foreground="White"/>
-      <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Analisar de novo" Visibility="Collapsed"/>
+      <Button x:Name="ScanButton" DockPanel.Dock="Right" Content="Escanear de novo" Visibility="Collapsed"/>
       <TextBlock x:Name="PathText" Text="Escolha uma pasta ou um disco para começar" Margin="14,0"
                  VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
     </DockPanel>
 
-    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,0,18,12">
-      <TextBlock x:Name="TotalText" Text="–" FontSize="28" FontWeight="SemiBold"/>
-      <TextBlock Text="em disco" Foreground="#555" Margin="8,0,0,5" VerticalAlignment="Bottom"/>
+    <StackPanel x:Name="ScanPanel" DockPanel.Dock="Top" Margin="18,0,18,12" Visibility="Collapsed">
+      <TextBlock x:Name="ScanText" FontSize="28" FontWeight="SemiBold"/>
+      <ProgressBar x:Name="ScanBar" AutomationProperties.Name="Progresso do escaneamento" Margin="0,6,0,6"/>
     </StackPanel>
 
-    <TextBlock x:Name="DiskText" DockPanel.Dock="Top" Margin="18,-6,18,14" Foreground="#555" TextWrapping="Wrap"
-               Visibility="Collapsed"/>
+    <StackPanel x:Name="Summary" DockPanel.Dock="Top" Margin="18,0,18,12">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="TotalText" Text="–" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Text="em disco" Foreground="#555" Margin="8,0,0,5" VerticalAlignment="Bottom"/>
+      </StackPanel>
+      <TextBlock x:Name="DiskText" Margin="0,6,0,2" Foreground="#555" TextWrapping="Wrap" Visibility="Collapsed"/>
+    </StackPanel>
 
     <Border DockPanel.Dock="Bottom" BorderBrush="#E6E9ED" BorderThickness="0,1,0,0" Padding="18,10">
       <DockPanel>

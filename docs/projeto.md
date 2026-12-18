@@ -1,6 +1,6 @@
 # Analisador de armazenamento: resumo do projeto
 
-Data: 2026-12-17. Status: aprovado, versão 1.2.
+Data: 2026-12-17. Status: aprovado, versão 1.3.
 
 ## Objetivo
 Programa para Windows em que se escolhe qualquer pasta ou disco e se vê o que está ocupando espaço, em hierarquia.
@@ -43,3 +43,9 @@ Apagar, mover ou alterar arquivos (o programa só lê), exportar, histórico, te
 
 ## Mudança na 1.2, pedida pelo usuário
 - Ao analisar um disco inteiro, mostrar também o espaço em uso informado pelo Windows e a diferença.
+
+## Mudanças na 1.3, pedidas pelo usuário
+- Mensagem "Escaneando…" e barra de progresso. A porcentagem é pastas lidas ÷ pastas descobertas, a estimativa que melhor acompanhou o tempo no disco C:. Dividir o progresso igualmente entre as subpastas saltava para 93% e parava.
+- Botão direito em uma pasta da árvore: abrir no Explorador ou escanear só ela.
+- Ícone: lupa branca em fundo preto (`src/icone.ico`).
+- A interface passou a dizer "escanear" em vez de "analisar".

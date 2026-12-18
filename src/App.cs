@@ -1,4 +1,6 @@
 using System;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Runtime.Versioning;
@@ -7,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -30,7 +33,9 @@ public sealed class App
 
     readonly Window window;
     readonly Button selectButton, scanButton, upButton;
-    readonly TextBlock pathText, totalText, diskText, statusText, warningText, mapPathText, mapMessage;
+    readonly TextBlock pathText, totalText, diskText, statusText, warningText, mapPathText, mapMessage, scanText;
+    readonly StackPanel summary, scanPanel;
+    readonly ProgressBar scanBar;
     readonly TreeView tree;
     readonly Canvas map;
     readonly DispatcherTimer progress = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
@@ -60,6 +65,10 @@ public sealed class App
         warningText = Find<TextBlock>("WarningText");
         mapPathText = Find<TextBlock>("MapPathText");
         mapMessage = Find<TextBlock>("MapMessage");
+        scanText = Find<TextBlock>("ScanText");
+        scanBar = Find<ProgressBar>("ScanBar");
+        summary = Find<StackPanel>("Summary");
+        scanPanel = Find<StackPanel>("ScanPanel");
         tree = Find<TreeView>("Tree");
         map = Find<Canvas>("Map");
 
@@ -71,6 +80,7 @@ public sealed class App
         scanButton.Click += delegate { if (running != null) running.Cancel(); else Scan(path); };
         upButton.Click += delegate { OpenInMap(mapFolder.Parent); };
         map.SizeChanged += delegate { DrawMap(); };
+        tree.ContextMenuOpening += OpenFolderMenu;
         progress.Tick += delegate { ShowProgress(); };
         if (args.Length > 0 && Directory.Exists(args[0]))
             window.Loaded += delegate { Scan(Path.GetFullPath(args[0])); };
@@ -90,6 +100,9 @@ public sealed class App
         scanButton.Visibility = Visibility.Visible;
         scanner = new Scanner();
         running = new CancellationTokenSource();
+        scanBar.Value = 0;
+        summary.Visibility = Visibility.Collapsed;
+        scanPanel.Visibility = Visibility.Visible;
         ShowProgress();
         progress.Start();
         try
@@ -100,7 +113,7 @@ public sealed class App
             tree.ItemsSource = new[] { root };
             totalText.Text = root.SizeText;
             ShowDiskUsage(root);
-            statusText.Text = "Análise concluída, " + Count(scanner.Items, "item", "itens");
+            statusText.Text = "Escaneamento concluído, " + Count(scanner.Items, "item", "itens");
             if (root.Note != null)
                 warningText.Text = "Não foi possível abrir esta pasta";
             else if (scanner.Unreadable > 0)
@@ -110,17 +123,19 @@ public sealed class App
         catch (OperationCanceledException)
         {
             // O resultado na tela continua sendo o da análise anterior.
-            statusText.Text = "Análise cancelada";
+            statusText.Text = "Escaneamento cancelado";
             if (tree.ItemsSource != null) pathText.Text = path = previousPath;
             pathText.ToolTip = path;
         }
         finally
         {
             progress.Stop();
+            scanPanel.Visibility = Visibility.Collapsed;
+            summary.Visibility = Visibility.Visible;
             running.Dispose();
             running = null;
             selectButton.IsEnabled = true;
-            scanButton.Content = "Analisar de novo";
+            scanButton.Content = "Escanear de novo";
         }
     }
 
@@ -141,7 +156,55 @@ public sealed class App
 
     void ShowProgress()
     {
-        statusText.Text = "Analisando… " + Count(scanner.Items, "item", "itens") + ", " + Node.Format(scanner.Bytes);
+        // A estimativa pode recuar; a barra, não.
+        scanBar.Value = Math.Max(scanBar.Value, scanner.Progress * 100);
+        scanText.Text = "Escaneando… " + Math.Floor(scanBar.Value).ToString("0") + "%";
+        statusText.Text = Count(scanner.Items, "item", "itens") + ", " + Node.Format(scanner.Bytes);
+    }
+
+    void OpenFolderMenu(object sender, ContextMenuEventArgs e)
+    {
+        e.Handled = true;
+        var source = e.OriginalSource as DependencyObject;
+        while (source != null && !(source is TreeViewItem)) source = VisualTreeHelper.GetParent(source);
+        var row = source as TreeViewItem;
+        var node = row == null ? null : row.DataContext as Node;
+        if (node == null || !node.IsFolder) return;
+
+        row.IsSelected = true;
+        var open = new MenuItem { Header = "Abrir pasta" };
+        open.Click += delegate { OpenFolder(node.FullPath); };
+        var scan = new MenuItem { Header = "Escanear só esta pasta", IsEnabled = running == null };
+        scan.Click += delegate { if (running == null) Scan(node.FullPath); };
+        var menu = new ContextMenu { PlacementTarget = row };
+        menu.Items.Add(open);
+        menu.Items.Add(scan);
+        if (e.CursorLeft < 0) // aberto pelo teclado
+        {
+            menu.Placement = PlacementMode.Relative;
+            menu.HorizontalOffset = 46;
+            menu.VerticalOffset = 34;
+        }
+        menu.IsOpen = true;
+    }
+
+    void OpenFolder(string folder)
+    {
+        try
+        {
+            // A barra no fim garante que o Windows abra a pasta, e nunca um programa com o mesmo nome.
+            Process.Start(folder.TrimEnd('\\') + "\\");
+        }
+        catch (Win32Exception error)
+        {
+            MessageBox.Show(window, "Não foi possível abrir a pasta:\n" + folder + "\n\n" + error.Message, window.Title,
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch (FileNotFoundException)
+        {
+            MessageBox.Show(window, "Esta pasta não existe mais:\n" + folder, window.Title,
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
     }
 
     static string Count(long n, string one, string many)

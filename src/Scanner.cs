@@ -85,10 +85,12 @@ public sealed class Node : INotifyPropertyChanged
 public sealed class Scanner
 {
     long items, bytes;
+    double progress;
     readonly HashSet<long> seen = new HashSet<long>();
 
     public long Items { get { return Interlocked.Read(ref items); } }
     public long Bytes { get { return Interlocked.Read(ref bytes); } }
+    public double Progress { get { return Volatile.Read(ref progress); } } // de 0 a 1
     public int Unreadable { get; private set; }
 
     public Node Run(string path, CancellationToken cancel)
@@ -106,6 +108,8 @@ public sealed class Scanner
                     folders[i].Note = Node.NoAccess;
                     Unreadable++;
                 }
+                // Estimativa: o total de pastas só é conhecido no fim, então pode recuar quando aparecem muitas de uma vez.
+                Volatile.Write(ref progress, (i + 1.0) / folders.Count);
             }
         }
         finally { Marshal.FreeHGlobal(buffer); }
