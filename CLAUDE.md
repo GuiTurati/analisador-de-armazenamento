@@ -6,6 +6,7 @@ Programa para Windows (C# 5, WPF, .NET Framework 4.8) que mostra o tamanho em di
 - Sempre atualizar o `README.md` quando uma mudança alterar o que o usuário vê ou faz, inclusive as imagens de `docs/`.
 - Textos do programa, README, commits e notas de release em português do Brasil.
 - O programa só lê: nunca apaga, move ou altera arquivos do usuário.
+- Não criar uma branch para cada versão: fazer os commits direto na `main`.
 - Compilar só com o que já vem no Windows, sem instalar SDK nem pacotes. O compilador é o C# 5: sem `$""`, `?.`, `nameof` ou `=>` em membros.
 
 ## Decisões do produto
