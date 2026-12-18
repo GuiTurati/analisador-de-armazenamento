@@ -170,6 +170,9 @@
       <TextBlock Text="em disco" Foreground="#555" Margin="8,0,0,5" VerticalAlignment="Bottom"/>
     </StackPanel>
 
+    <TextBlock x:Name="DiskText" DockPanel.Dock="Top" Margin="18,-6,18,14" Foreground="#555" TextWrapping="Wrap"
+               Visibility="Collapsed"/>
+
     <Border DockPanel.Dock="Bottom" BorderBrush="#E6E9ED" BorderThickness="0,1,0,0" Padding="18,10">
       <DockPanel>
         <TextBlock x:Name="WarningText" DockPanel.Dock="Right" Foreground="#8A5300" Margin="12,0,0,0"/>

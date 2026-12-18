@@ -93,6 +93,9 @@ static class Tests
         Check("layout sem sobreposição", !rects.Any(r => rects.Any(o => o != r && Overlaps(r, o))));
         Check("formato", Node.Format(0) == "0 B" && Node.Format(1536) == "1,5 KB" && Node.Format(48L << 30) == "48,0 GB");
 
+        Check("espaço em uso do disco", Node.DiskUsageText(80L << 30, 90L << 30) == "O Windows informa 90,0 GB em uso. Os 10,0 GB restantes não puderam ser identificados.");
+        Check("disco sem restante", Node.DiskUsageText(90L << 30, 80L << 30) == "O Windows informa 80,0 GB em uso.");
+
         Console.WriteLine(failures == 0 ? "Todos os testes passaram." : failures + " teste(s) falharam.");
         return failures == 0 ? 0 : 1;
     }

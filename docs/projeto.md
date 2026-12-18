@@ -1,6 +1,6 @@
 # Analisador de armazenamento: resumo do projeto
 
-Data: 2026-12-17. Status: aprovado, versão 1.1.
+Data: 2026-12-17. Status: aprovado, versão 1.2.
 
 ## Objetivo
 Programa para Windows em que se escolhe qualquer pasta ou disco e se vê o que está ocupando espaço, em hierarquia.
@@ -40,3 +40,6 @@ Apagar, mover ou alterar arquivos (o programa só lê), exportar, histórico, te
 - Links físicos contam uma vez só; cópias de verdade continuam contando inteiras.
 - Pastas sem acesso ficam no fim, em cinza e sem tamanho, com o aviso do rodapé ao passar o mouse.
 - A versão faz parte do nome do `.exe`.
+
+## Mudança na 1.2, pedida pelo usuário
+- Ao analisar um disco inteiro, mostrar também o espaço em uso informado pelo Windows e a diferença.

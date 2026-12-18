@@ -15,16 +15,17 @@ Programa para Windows (C# 5, WPF, .NET Framework 4.8) que mostra o tamanho em di
 - **Árvore** mostra pastas e arquivos, do maior para o menor.
 - **Mapa** mostra só pastas e subpastas, dois níveis por vez. Arquivos soltos viram área vazia.
 - **Pastas sem acesso** ficam no fim da pasta em que estão, em cinza um pouco transparente e sem tamanho. Passar o mouse onde ficaria o tamanho mostra o aviso do rodapé.
+- **Disco inteiro**: abaixo do total, uma linha mostra o espaço em uso informado pelo Windows e quanto não pôde ser identificado. Em pasta comum, ela não aparece.
 - Junções e links simbólicos não são seguidos.
 
 ## Compilar e testar
 `build.cmd` roda os testes (`tests/Tests.cs`) e só gera o programa se todos passarem. Lógica nova precisa de teste ali.
 
 ## Publicar uma versão
-1. Mudar `VERSION` em `build.cmd`, o único lugar com a versão. Ela vai no nome do arquivo: `AnalisadorDeArmazenamento v1.1.exe`.
+1. Mudar `VERSION` em `build.cmd`, o único lugar com a versão. Ela vai no nome do arquivo: `AnalisadorDeArmazenamento vX.Y.exe`.
 2. Atualizar o `README.md`.
 3. Compilar a partir de uma cópia limpa do repositório e anexar esse `.exe` à release `vX.Y`.
 
-O GitHub troca espaços por pontos no nome dos anexos (`AnalisadorDeArmazenamento.v1.1.exe`); usar o nome com espaço como rótulo do anexo.
+O GitHub troca espaços por pontos no nome dos anexos (`AnalisadorDeArmazenamento.vX.Y.exe`); usar o nome com espaço como rótulo do anexo.
 
 O histórico das decisões está em `docs/projeto.md`.

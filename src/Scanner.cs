@@ -71,6 +71,12 @@ public sealed class Node : INotifyPropertyChanged
         return value.ToString(unit == 0 ? "0" : "0.0", Culture) + " " + units[unit];
     }
 
+    public static string DiskUsageText(long measured, long used)
+    {
+        string text = "O Windows informa " + Format(used) + " em uso.";
+        return used > measured ? text + " Os " + Format(used - measured) + " restantes não puderam ser identificados." : text;
+    }
+
     public override string ToString() { return Protected ? Label : Label + ", " + SizeText; }
 
     event PropertyChangedEventHandler INotifyPropertyChanged.PropertyChanged { add { } remove { } }

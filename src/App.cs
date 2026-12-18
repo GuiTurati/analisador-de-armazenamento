@@ -30,7 +30,7 @@ public sealed class App
 
     readonly Window window;
     readonly Button selectButton, scanButton, upButton;
-    readonly TextBlock pathText, totalText, statusText, warningText, mapPathText, mapMessage;
+    readonly TextBlock pathText, totalText, diskText, statusText, warningText, mapPathText, mapMessage;
     readonly TreeView tree;
     readonly Canvas map;
     readonly DispatcherTimer progress = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
@@ -55,6 +55,7 @@ public sealed class App
         upButton = Find<Button>("UpButton");
         pathText = Find<TextBlock>("PathText");
         totalText = Find<TextBlock>("TotalText");
+        diskText = Find<TextBlock>("DiskText");
         statusText = Find<TextBlock>("StatusText");
         warningText = Find<TextBlock>("WarningText");
         mapPathText = Find<TextBlock>("MapPathText");
@@ -98,6 +99,7 @@ public sealed class App
             root.Expanded = true;
             tree.ItemsSource = new[] { root };
             totalText.Text = root.SizeText;
+            ShowDiskUsage(root);
             statusText.Text = "Análise concluída, " + Count(scanner.Items, "item", "itens");
             if (root.Note != null)
                 warningText.Text = "Não foi possível abrir esta pasta";
@@ -120,6 +122,21 @@ public sealed class App
             selectButton.IsEnabled = true;
             scanButton.Content = "Analisar de novo";
         }
+    }
+
+    // O Windows só informa o espaço em uso do disco inteiro, não de uma pasta.
+    void ShowDiskUsage(Node root)
+    {
+        diskText.Visibility = Visibility.Collapsed;
+        if (root.Note != null || root.Name.Length != 3 || !root.Name.EndsWith(":\\")) return;
+        try
+        {
+            var drive = new DriveInfo(root.Name);
+            diskText.Text = Node.DiskUsageText(root.Size, drive.TotalSize - drive.TotalFreeSpace);
+            diskText.Visibility = Visibility.Visible;
+        }
+        catch (IOException) { } // disco removido depois da análise
+        catch (UnauthorizedAccessException) { }
     }
 
     void ShowProgress()

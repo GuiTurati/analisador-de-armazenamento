@@ -2,7 +2,7 @@
 rem Compila o programa e roda os testes com o compilador C# que ja vem no Windows.
 setlocal
 cd /d "%~dp0"
-set VERSION=1.1
+set VERSION=1.2
 set APP=bin\AnalisadorDeArmazenamento v%VERSION%.exe
 set FW=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
 set CSC="%FW%\csc.exe" /nologo /codepage:65001 /optimize+ /warnaserror+ /lib:"%FW%\WPF" /r:WindowsBase.dll /r:PresentationCore.dll /r:PresentationFramework.dll /r:System.Xaml.dll
