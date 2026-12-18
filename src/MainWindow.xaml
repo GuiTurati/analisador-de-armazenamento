@@ -120,10 +120,10 @@
     </Style>
 
     <HierarchicalDataTemplate x:Key="NodeTemplate" ItemsSource="{Binding Children}">
-      <DockPanel Background="Transparent" ToolTip="{Binding FullPath}">
-        <TextBlock DockPanel.Dock="Right" Width="48" Margin="0,0,10,0" TextAlignment="Right" Foreground="#555"
+      <DockPanel x:Name="Cells" Background="Transparent" ToolTip="{Binding FullPath}">
+        <TextBlock x:Name="PercentCell" DockPanel.Dock="Right" Width="48" Margin="0,0,10,0" TextAlignment="Right" Foreground="#555"
                    Text="{Binding PercentText}"/>
-        <ProgressBar DockPanel.Dock="Right" Width="130" Height="8" Margin="18,0,0,0" Value="{Binding Percent, Mode=OneWay}">
+        <ProgressBar x:Name="BarCell" DockPanel.Dock="Right" Width="130" Height="8" Margin="18,0,0,0" Value="{Binding Percent, Mode=OneWay}">
           <ProgressBar.Template>
             <ControlTemplate TargetType="ProgressBar">
               <Grid x:Name="PART_Track">
@@ -133,7 +133,7 @@
             </ControlTemplate>
           </ProgressBar.Template>
         </ProgressBar>
-        <TextBlock DockPanel.Dock="Right" Width="90" TextAlignment="Right" Text="{Binding SizeText}"/>
+        <TextBlock x:Name="SizeCell" DockPanel.Dock="Right" Width="90" TextAlignment="Right" Background="Transparent" Text="{Binding SizeText}"/>
         <Path x:Name="Icon" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" StrokeThickness="1"
               Data="M3.5,1.5 H9.5 L12.5,4.5 V14.5 H3.5 Z" Fill="White" Stroke="#6B747E"/>
         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
@@ -143,6 +143,15 @@
           <Setter TargetName="Icon" Property="Data" Value="M0.5,2.5 H6 L7.5,4.5 H15.5 V13.5 H0.5 Z"/>
           <Setter TargetName="Icon" Property="Fill" Value="#F2B632"/>
           <Setter TargetName="Icon" Property="Stroke" Value="#B87900"/>
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Protected}" Value="True">
+          <Setter TargetName="Cells" Property="Opacity" Value="0.75"/>
+          <Setter TargetName="Cells" Property="TextElement.Foreground" Value="#444"/>
+          <Setter TargetName="Icon" Property="Fill" Value="#C9CFD6"/>
+          <Setter TargetName="Icon" Property="Stroke" Value="#6B747E"/>
+          <Setter TargetName="PercentCell" Property="Visibility" Value="Hidden"/>
+          <Setter TargetName="BarCell" Property="Visibility" Value="Hidden"/>
+          <Setter TargetName="SizeCell" Property="ToolTip" Value="{Binding Text, ElementName=WarningText}"/>
         </DataTrigger>
       </HierarchicalDataTemplate.Triggers>
     </HierarchicalDataTemplate>

@@ -13,7 +13,6 @@ using System.Windows.Threading;
 
 [assembly: AssemblyTitle("Analisador de armazenamento")]
 [assembly: AssemblyProduct("Analisador de armazenamento")]
-[assembly: AssemblyVersion("1.0.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 public sealed class App

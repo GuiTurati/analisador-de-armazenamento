@@ -32,6 +32,8 @@ static class Tests
             Cmd("compact /c \"" + Path.Combine(root, "compactado.bin") + "\"");
             File.WriteAllText(Path.Combine(root, "sistema.bin"), string.Concat(Enumerable.Range(0, 200000)));
             Cmd("compact /c /exe:xpress4k \"" + Path.Combine(root, "sistema.bin") + "\"");
+            File.Copy(Path.Combine(root, "a", "grande.bin"), Path.Combine(root, "a", "copia.bin"));
+            Cmd("mklink /H \"" + Path.Combine(root, "a", "b", "link.bin") + "\" \"" + Path.Combine(root, "a", "grande.bin") + "\"");
             Cmd("mklink /J \"" + Path.Combine(root, "juncao") + "\" \"" + outside + "\"");
             Cmd("icacls \"" + denied + "\" /deny *S-1-1-0:(RD)");
 
@@ -49,13 +51,17 @@ static class Tests
             Node a = Child(result, "a");
 
             Check("arquivo solto", Child(result, "solto.bin").Size == OnDisk(Path.Combine(root, "solto.bin")));
-            Check("soma da subpasta", a.Size == OnDisk(Path.Combine(root, "a", "grande.bin")) + OnDisk(Path.Combine(root, "a", "b", "pequeno.bin")));
+            long big = OnDisk(Path.Combine(root, "a", "grande.bin"));
+            Check("link físico conta uma vez", Child(a, "grande.bin").Size == big && Child(Child(a, "b"), "link.bin").Size == 0 && Child(Child(a, "b"), "link.bin").Note == "link, já contado");
+            Check("cópia idêntica conta inteira", Child(a, "copia.bin").Size == big && Child(a, "copia.bin").Note == null);
+            Check("soma da subpasta", a.Size == 2 * big + OnDisk(Path.Combine(root, "a", "b", "pequeno.bin")));
             Check("arquivo vazio", Child(result, "vazio.bin").Size == 0);
             Check("compactado ocupa menos", Child(result, "compactado.bin").Size == OnDisk(Path.Combine(root, "compactado.bin")) && Child(result, "compactado.bin").Size < 4000000);
             Node system = Child(result, "sistema.bin");
             Check("compactação de sistema", system.Size > 0 && system.Size < 1000000 && system.Size == OnDisk(system.FullPath));
             Check("junção não é seguida", Child(result, "juncao").Size == 0 && !Child(result, "juncao").IsFolder);
-            Check("pasta sem acesso", scanner.Unreadable == 1 && Child(result, "negada").Note == "sem acesso");
+            Check("pasta sem acesso", scanner.Unreadable == 1 && Child(result, "negada").Protected && Child(result, "negada").SizeText == "–");
+            Check("pasta sem acesso fica no fim", result.Children.Last().Name == "negada");
             Check("caminho longo", Child(result, new string('x', 60)).Size >= 30000);
             Check("raiz é a soma", result.Size == result.Children.Sum(c => c.Size) && result.Size == scanner.Bytes);
             Check("ordem decrescente", result.Children.Zip(result.Children.Skip(1), (x, y) => x.Size >= y.Size).All(ok => ok));
